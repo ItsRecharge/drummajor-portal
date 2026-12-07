@@ -7,7 +7,7 @@ import {
   uploadFile,
   shareAnyoneWithLink,
   ensureRootFolder,
-  deleteDriveItem,
+  trashDriveItem,
   listFolderChildren,
   isDriveConfigured,
   getRootFolderId,
@@ -146,13 +146,18 @@ export function kickSync(): void {
   );
 }
 
-// Delete an item (and its subtree) from Drive. DB rows are removed by the caller
-// via the cascading FK; this only handles the Drive side.
-export async function deleteFromDrive(driveId: string | null): Promise<void> {
-  if (!driveId) return;
-  await deleteDriveItem(driveId).catch((err) =>
-    console.error("[library-sync] deleteDriveItem failed:", err),
-  );
+// Trash an item (and its subtree) in Drive. DB rows are removed by the caller
+// via the cascading FK, only after this returns true, so a Drive failure never
+// leaves an orphaned folder behind a vanished library entry.
+export async function deleteFromDrive(driveId: string | null): Promise<boolean> {
+  if (!driveId) return true;
+  try {
+    await trashDriveItem(driveId);
+    return true;
+  } catch (err) {
+    console.error("[library-sync] trashDriveItem failed:", err);
+    return false;
+  }
 }
 
 export type SyncReport = { added: number; updated: number; removed: number; pieces: number };

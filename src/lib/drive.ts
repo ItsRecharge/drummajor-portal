@@ -182,10 +182,12 @@ export async function shareAnyoneWithLink(fileId: string): Promise<string> {
   return res.data.webViewLink ?? `https://drive.google.com/file/d/${fileId}/view`;
 }
 
-// Permanently delete a Drive file or folder (folders delete their contents too).
-export async function deleteDriveItem(fileId: string): Promise<void> {
+// Move a Drive file or folder (and its contents) to the trash. Trashing works
+// for a Shared Drive "Content manager"; permanent delete would need "Manager".
+// Trashed items can be restored from Drive for 30 days.
+export async function trashDriveItem(fileId: string): Promise<void> {
   const drive = await getDrive();
-  await drive.files.delete({ fileId, supportsAllDrives: true });
+  await drive.files.update({ fileId, requestBody: { trashed: true }, supportsAllDrives: true });
 }
 
 export type DriveChild = {

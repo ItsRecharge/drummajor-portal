@@ -99,10 +99,10 @@ export async function deleteItemAction(formData: FormData): Promise<void> {
 
   const item = await prisma.libraryItem.findUnique({ where: { id } });
   if (!item) return;
-  // Remove the DB subtree (FK cascade), then delete from Drive (folder delete
-  // removes its contents too).
+  // Trash in Drive first (folder trash takes its contents too); only then drop
+  // the DB subtree (FK cascade). If Drive refuses, keep the entry.
+  if (!(await deleteFromDrive(item.driveId))) return;
   await prisma.libraryItem.delete({ where: { id } });
-  await deleteFromDrive(item.driveId);
   await logAudit({ actorId: user.id, action: "LIBRARY_ITEM_DELETED", target: item.name });
   after(() => rebuildIndexCsv());
   revalidate(item.parentId);
@@ -237,8 +237,8 @@ export async function deletePieceAction(formData: FormData): Promise<void> {
   const folderId = String(formData.get("folderId") ?? "");
   const folder = await prisma.libraryItem.findUnique({ where: { id: folderId }, include: { piece: true } });
   if (!folder) return;
+  if (!(await deleteFromDrive(folder.driveId))) return;
   await prisma.libraryItem.delete({ where: { id: folderId } });
-  await deleteFromDrive(folder.driveId);
   await logAudit({ actorId: user.id, action: "MUSIC_PIECE_DELETED", target: folder.piece?.title ?? folder.name });
   after(() => rebuildIndexCsv());
   revalidatePath("/library", "layout");
