@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ExternalLink, FileText, Loader2, TriangleAlert } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { RefreshWhilePending } from "@/components/refresh-while-pending";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getBreadcrumbs } from "@/lib/library";
@@ -34,8 +35,11 @@ export async function PieceView({
   const meta: PieceMeta = { id: piece.id, folderId: folder.id, title: piece.title, credit: piece.credit, creditType: piece.creditType, category: piece.category };
   const credit = piece.credit ? (piece.creditType === "ARRANGER" ? `arr. ${piece.credit}` : piece.credit) : null;
 
+  const pending = folder.syncState === "PENDING" || parts.some((p) => p.syncState === "PENDING");
+
   return (
     <div className="grid gap-6">
+      <RefreshWhilePending pending={pending} />
       <nav className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
         {crumbs.map((c, i) => {
           const last = i === crumbs.length - 1;

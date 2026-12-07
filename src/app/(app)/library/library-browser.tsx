@@ -3,6 +3,7 @@ import { Folder, FileText, Loader2, TriangleAlert } from "lucide-react";
 import { requireRole } from "@/lib/auth";
 import { Role } from "@/generated/prisma/client";
 import { Card } from "@/components/ui/card";
+import { RefreshWhilePending } from "@/components/refresh-while-pending";
 import { listChildren, getBreadcrumbs } from "@/lib/library";
 import { LibraryToolbar } from "./library-toolbar";
 import { ItemActions } from "./item-actions";
@@ -59,6 +60,7 @@ export async function LibraryBrowser({ folderId, embedded = false }: { folderId:
         })}
       </nav>
 
+      <RefreshWhilePending pending={items.some((i) => i.syncState === "PENDING")} />
       <LibraryToolbar parentId={folderId} isRoot={folderId === null} />
 
       <Card className="divide-y divide-border p-0">
