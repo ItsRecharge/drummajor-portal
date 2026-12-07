@@ -7,7 +7,7 @@ import { emptyState } from "@/lib/form";
 import { Label } from "@/components/ui/label";
 import { SubmitButton } from "@/components/submit-button";
 import { buttonVariants } from "@/components/ui/button";
-import { suggestParts, type MusicCategory } from "@/lib/music-naming";
+import { suggestParts, uploadSizeError, type MusicCategory } from "@/lib/music-naming";
 import { PieceFields } from "../piece-forms";
 import { PartsPicker } from "../parts-picker";
 import { createPieceAction } from "../actions";
@@ -17,6 +17,7 @@ export function AddMusicForm() {
   const [category, setCategory] = useState<MusicCategory>("CONCERT_BAND");
   const [title, setTitle] = useState("");
   const [files, setFiles] = useState<File[]>([]);
+  const sizeError = uploadSizeError(files.reduce((n, f) => n + f.size, 0));
 
   return (
     <form action={action} className="grid gap-6">
@@ -59,10 +60,11 @@ export function AddMusicForm() {
         </div>
       ) : null}
 
+      {sizeError ? <p className="text-sm text-destructive">{sizeError}</p> : null}
       {state.error ? <p className="text-sm text-destructive">{state.error}</p> : null}
 
       <div className="flex flex-wrap gap-2">
-        <SubmitButton pendingLabel="Adding…">Add music</SubmitButton>
+        <SubmitButton pendingLabel="Adding…" disabled={!!sizeError}>Add music</SubmitButton>
         <Link href="/library" className={buttonVariants({ variant: "ghost" })}>
           Cancel
         </Link>

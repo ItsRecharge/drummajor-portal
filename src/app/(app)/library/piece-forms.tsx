@@ -29,7 +29,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { emptyState, type ActionState } from "@/lib/form";
-import { CATEGORY_LABELS, MUSIC_CATEGORIES, suggestParts, type CreditType, type MusicCategory } from "@/lib/music-naming";
+import { CATEGORY_LABELS, MUSIC_CATEGORIES, suggestParts, uploadSizeError, type CreditType, type MusicCategory } from "@/lib/music-naming";
 import { PartsPicker } from "./parts-picker";
 import { addPartsAction, deletePieceAction, renamePartAction, updatePieceAction } from "./actions";
 
@@ -197,6 +197,7 @@ export function DeletePieceButton({ piece }: { piece: PieceMeta }) {
 export function AddPartsForm({ piece }: { piece: PieceMeta }) {
   const [files, setFiles] = useState<File[]>([]);
   const [state, action] = useActionState(addPartsAction, emptyState);
+  const sizeError = uploadSizeError(files.reduce((n, f) => n + f.size, 0));
   useToastOnResult(state, () => setFiles([]));
   return (
     <form action={action} className="grid gap-4">
@@ -228,10 +229,11 @@ export function AddPartsForm({ piece }: { piece: PieceMeta }) {
           />
         </div>
       ))}
+      {sizeError ? <p className="text-sm text-destructive">{sizeError}</p> : null}
       {state.error ? <p className="text-sm text-destructive">{state.error}</p> : null}
       {files.length > 0 ? (
         <div>
-          <SubmitButton pendingLabel="Uploading…">
+          <SubmitButton pendingLabel="Uploading…" disabled={!!sizeError}>
             <Upload data-icon="inline-start" />
             Add {files.length} file{files.length === 1 ? "" : "s"}
           </SubmitButton>

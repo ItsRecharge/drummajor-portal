@@ -11,6 +11,21 @@
  */
 
 // ---------------------------------------------------------------------------
+// Upload size
+// ---------------------------------------------------------------------------
+
+// All PDFs of one Add music / Add parts submit travel in a single server-action
+// request. next.config.ts allows 100 MB; 90 MB leaves room for form overhead.
+export const MAX_UPLOAD_MB = 90;
+
+// Error text when the chosen files are over the per-upload cap, else null.
+export function uploadSizeError(totalBytes: number): string | null {
+  const mb = totalBytes / (1024 * 1024);
+  if (mb <= MAX_UPLOAD_MB) return null;
+  return `These PDFs total ${Math.ceil(mb)} MB; the limit is ${MAX_UPLOAD_MB} MB per upload. Add the rest with "Add parts" after.`;
+}
+
+// ---------------------------------------------------------------------------
 // Categories
 // ---------------------------------------------------------------------------
 
