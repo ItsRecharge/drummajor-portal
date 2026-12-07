@@ -13,7 +13,7 @@ import { renameDriveItem } from "@/lib/drive";
 import { stageUpload, kickSync, deleteFromDrive, syncDriveTree, retryItem } from "@/lib/library-sync";
 import { addParts, createPiece, renamePart, searchPieces, updatePiece, type PartUpload, type PieceSummary } from "@/lib/music-catalog";
 import { rebuildIndexCsv } from "@/lib/music-index";
-import { MUSIC_CATEGORIES, partIndex, type MusicCategory } from "@/lib/music-naming";
+import { MUSIC_CATEGORIES, partIndex, uploadSizeError, type MusicCategory } from "@/lib/music-naming";
 import { Role } from "@/generated/prisma/client";
 
 const LIBRARY_ROLES = [Role.ADMIN, Role.DRUM_MAJOR, Role.LIBRARIAN] as const;
@@ -139,6 +139,8 @@ export async function syncDriveAction(_prev: ActionState, _formData: FormData): 
 async function readPartUploads(formData: FormData, category: MusicCategory): Promise<{ ok: true; files: PartUpload[] } | { ok: false; error: string }> {
   const files = formData.getAll("files").filter((f): f is File => f instanceof File && f.size > 0);
   if (files.length === 0) return { ok: false, error: "Add at least one PDF." };
+  const tooBig = uploadSizeError(files.reduce((n, f) => n + f.size, 0));
+  if (tooBig) return { ok: false, error: tooBig };
   const out: PartUpload[] = [];
   for (let i = 0; i < files.length; i++) {
     const f = files[i];

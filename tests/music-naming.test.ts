@@ -2,6 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   MUSIC_CATEGORIES,
+  MAX_UPLOAD_MB,
+  uploadSizeError,
   CATEGORY_FOLDERS,
   CATEGORY_LABELS,
   categoryFromFolderName,
@@ -540,4 +542,14 @@ test("suggestParts returns [] when nothing matches", () => {
   assert.deepEqual(suggestParts("", "CONCERT_BAND"), []);
   assert.deepEqual(suggestParts("IMG_20240101.jpg", "CONCERT_BAND"), []);
   assert.deepEqual(suggestParts("Hey Jude.pdf", "CONCERT_BAND"), []);
+});
+
+test("uploadSizeError allows up to the cap and explains anything over it", () => {
+  const MB = 1024 * 1024;
+  assert.equal(uploadSizeError(0), null);
+  assert.equal(uploadSizeError(MAX_UPLOAD_MB * MB), null);
+  const msg = uploadSizeError(95.2 * MB);
+  assert.ok(msg);
+  assert.match(msg, /total 96 MB/);
+  assert.match(msg, new RegExp(`limit is ${MAX_UPLOAD_MB} MB`));
 });
